@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
+using SystemIntergration_VideoUploader.Services;
 
 namespace SystemIntergration_VideoUploader.Controllers;
 
 [ApiController]
 [Route("api/videos")]
-public class VideosController : ControllerBase
+public class VideosController(IVideoUploadService uploadService) : ControllerBase
 {
     private readonly string _uploadPath = "uploads";
 
@@ -15,35 +16,18 @@ public class VideosController : ControllerBase
         IFormFile file,
         CancellationToken cancellationToken)
     {
-        if (file == null || file.Length == 0)
-        {
+        if (file is null || file.Length == 0)
             return BadRequest("No file provided.");
-        }
 
         if (!string.Equals(
-            Path.GetExtension(file.FileName),
-            ".mp4",
-            StringComparison.OrdinalIgnoreCase))
+                Path.GetExtension(file.FileName),
+                ".mp4",
+                StringComparison.OrdinalIgnoreCase))
         {
             return BadRequest("Only MP4 files are supported.");
         }
 
-        Directory.CreateDirectory(_uploadPath);
-
-        var fileName = $"{Guid.NewGuid()}.mp4";
-        var filePath = Path.Combine(_uploadPath, fileName);
-
-        await using var stream = new FileStream(
-            filePath,
-            FileMode.CreateNew,
-            FileAccess.Write);
-
-        await file.CopyToAsync(stream, cancellationToken);
-
-        return Ok(new
-        {
-            message = "Video uploaded successfully.",
-            fileName
-        });
+        var result = await uploadService.UploadAsync(file, cancellationToken);
+        return Accepted(result);
     }
 }
