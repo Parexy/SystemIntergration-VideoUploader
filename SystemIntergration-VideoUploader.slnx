@@ -2,4 +2,5 @@
   <Project Path="SystemIntergration-VideoUploader/SystemIntergration-VideoUploader.csproj" />
   <Project Path="VideoProcessing.Worker/VideoProcessing.Worker.csproj" />
   <Project Path="VideoProcessing/VideoProcessing.csproj" Id="feb28851-a6c8-4e56-bc93-2d898008be7b" />
+  <Project Path="VideoQueue.Publisher/VideoQueue.Publisher.csproj" />
 </Solution>
