@@ -25,6 +25,13 @@ RUN dotnet publish "./SystemIntergration-VideoUploader.csproj" -c $BUILD_CONFIGU
 
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
+USER root
 WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gosu \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "SystemIntergration-VideoUploader.dll"]
+
+ENTRYPOINT ["sh", "-ec", "mkdir -p Storage/uploads Storage/metadata && chown app:app Storage/uploads Storage/metadata && chmod u+rwx Storage/uploads Storage/metadata && exec gosu app dotnet SystemIntergration-VideoUploader.dll"]
