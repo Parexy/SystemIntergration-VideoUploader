@@ -6,7 +6,7 @@ services:
     hostname: video-rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: video
-      RABBITMQ_DEFAULT_PASS: ${VIDEO_RABBIT_PASSWORD}
+      RABBITMQ_DEFAULT_PASS: ${VIDEO_RABBIT_PASSWORD:-admin}
     ports:
       - target: 15672
         published: 15672
@@ -27,7 +27,7 @@ services:
     environment:
       RabbitHost: rabbitmq
       RabbitUser: video
-      RabbitPassword: ${VIDEO_RABBIT_PASSWORD}
+      RabbitPassword: ${VIDEO_RABBIT_PASSWORD:-admin}
       StorageRoot: /data
     volumes:
       - video-storage:/data
@@ -64,7 +64,7 @@ services:
       mode: global
 
   api:
-    image: ${VIDEO_API_IMAGE:-video-upload-api:1.0}
+    image: ${VIDEO_API_IMAGE:-video-upload-api:1.1}
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     ports:
@@ -95,7 +95,7 @@ services:
     environment:
       RabbitHost: rabbitmq
       RabbitUser: video
-      RabbitPassword: ${VIDEO_RABBIT_PASSWORD}
+      RabbitPassword: ${VIDEO_RABBIT_PASSWORD:-admin}
       StorageRoot: /data
     volumes:
       - video-storage:/data
