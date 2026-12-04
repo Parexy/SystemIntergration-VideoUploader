@@ -87,6 +87,28 @@ services:
       placement:
         constraints:
           - node.labels.video_storage == true
+  worker:
+    image: ${VIDEO_WORKER_IMAGE:-video-worker:1.0}
+    environment:
+      RabbitHost: rabbitmq
+      RabbitUser: video
+      RabbitPassword: ${VIDEO_RABBIT_PASSWORD}
+      StorageRoot: /data
+    volumes:
+      - video-storage:/data
+    networks:
+      - video-net
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "127.0.0.1:24224"
+        fluentd-async: "true"
+        tag: video.worker
+    deploy:
+      replicas: 2
+      placement:
+        constraints:
+          - node.labels.video_storage == true
 
 networks:
   video-net:
