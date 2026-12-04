@@ -1,6 +1,0 @@
-@VideoProcessing_HostAddress = http://localhost:5190
-
-GET {{VideoProcessing_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
