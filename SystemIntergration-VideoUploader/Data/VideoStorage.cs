@@ -28,21 +28,28 @@ public class VideoStorage
         CancellationToken cancellationToken)
     {
         var metadata = new VideoUploadMetadata(video, job);
+        var finalPath = Path.Combine(_metadataPath, $"{video.Id}.json");
+        var temporaryPath = Path.Combine(_metadataPath, $"{video.Id}.tmp");
 
-        var filePath = Path.Combine(
-            _metadataPath,
-            $"{video.Id}.json");
+        try
+        {
+            await using (var stream = new FileStream(
+                temporaryPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None))
+            {
+                await JsonSerializer.SerializeAsync(
+                    stream, metadata, _jsonOptions, cancellationToken);
+            }
 
-        await using var stream = new FileStream(
-            filePath,
-            FileMode.CreateNew,
-            FileAccess.Write);
-
-        await JsonSerializer.SerializeAsync(
-            stream,
-            metadata,
-            _jsonOptions,
-            cancellationToken);
+            File.Move(temporaryPath, finalPath);
+        }
+        catch
+        {
+            File.Delete(temporaryPath);
+            throw;
+        }
     }
 
     private record VideoUploadMetadata(
