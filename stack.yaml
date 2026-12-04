@@ -23,7 +23,7 @@ services:
           - node.labels.video_storage == true
 
   publisher:
-    image: ${VIDEO_PUBLISHER_IMAGE}
+    image: ${VIDEO_PUBLISHER_IMAGE:-video-queue-publisher:1.0}
     environment:
       RabbitHost: rabbitmq
       RabbitUser: video
@@ -62,8 +62,9 @@ services:
       driver: json-file
     deploy:
       mode: global
+
   api:
-    image: ${VIDEO_API_IMAGE}
+    image: ${VIDEO_API_IMAGE:-video-upload-api:1.0}
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     ports:
