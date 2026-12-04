@@ -16,10 +16,7 @@ public sealed class VideoProcessor(
         var storageRoot = configuration["StorageRoot"] ?? "/data";
 
         // Temp
-        var videoPath = Path.Combine(
-            storageRoot,
-            "videos",
-            $"{videoId}.mp4");
+        var videoPath = Path.Combine(storageRoot, "uploads", $"{videoId}.mp4");
 
         if (!File.Exists(videoPath))
         {
