@@ -1,0 +1,76 @@
+version: "3.8"
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: video-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: video
+      RABBITMQ_DEFAULT_PASS: ${VIDEO_RABBIT_PASSWORD}
+    ports:
+      - target: 15672
+        published: 15672
+        protocol: tcp
+        mode: host
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - video-net
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.video_storage == true
+
+  publisher:
+    image: ${VIDEO_PUBLISHER_IMAGE}
+    environment:
+      RabbitHost: rabbitmq
+      RabbitUser: video
+      RabbitPassword: ${VIDEO_RABBIT_PASSWORD}
+      StorageRoot: /data
+    volumes:
+      - video-storage:/data
+    networks:
+      - video-net
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "127.0.0.1:24224"
+        fluentd-async: "true"
+        tag: video.publisher
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.video_storage == true
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  fluentd:
+    image: fluentd:v1.18-debian-1
+    configs:
+      - source: fluent_config
+        target: /fluentd/etc/fluent.conf
+    ports:
+      - target: 24224
+        published: 24224
+        protocol: tcp
+        mode: host
+    logging:
+      driver: json-file
+    deploy:
+      mode: global
+
+networks:
+  video-net:
+    driver: overlay
+
+volumes:
+  rabbitmq-data:
+  video-storage:
+
+configs:
+  fluent_config:
+    file: ./fluentd/fluent.conf
