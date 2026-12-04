@@ -64,7 +64,7 @@ services:
       mode: global
 
   api:
-    image: ${VIDEO_API_IMAGE:-video-upload-api:1.0}
+    image: ${VIDEO_API_IMAGE:-video-upload-api:1.1}
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     ports:
