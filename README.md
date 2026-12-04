@@ -1,29 +1,27 @@
 # Video Uploader
 
-Start Docker Desktop and open a terminal in the repository root.
+Start Docker Desktop with Linux containers and open a terminal in the repository root.
 
-### First deployment
+## First deployment
 
-Initialize Swarm once. Use the node ID printed by the first command in the second:
+Initialize Swarm once. Use the node ID printed by the first command in the second.
 
 ```sh
 docker swarm init
 docker node update --label-add video_storage=true <NODE-ID>
 ```
 
-On a fresh checkout, build the local images before deploying:
+Build the three application images and start the stack:
 
 ```sh
-docker build -t video-upload-api:1.0 -f SystemIntergration-VideoUploader/Dockerfile .
+docker build -t video-upload-api:1.1 -f SystemIntergration-VideoUploader/Dockerfile .
 docker build -t video-queue-publisher:1.0 -f VideoQueue.Publisher/Dockerfile .
-```
-
-Set `VIDEO_RABBIT_PASSWORD` in your terminal and ensure the API user can write to the `uploads` and `metadata` directories in the `video_video-storage` volume. Start the stack:
-
-```sh
+docker build -t video-worker:1.0 VideoProcessing.Worker
 docker stack deploy --resolve-image never -c stack.yaml video
 ```
 
-### Subsequent starts
+Open [Swagger](http://localhost:8080/swagger) to upload a video. The default login for [RabbitMQ Management](http://localhost:15672) is `video` / `admin`. An existing RabbitMQ volume keeps its original password.
 
-Start Docker Desktop. Swarm resumes the deployed services automatically. Open [Swagger](http://localhost:8080/swagger).
+## Subsequent starts
+
+Start Docker Desktop. Swarm resumes the deployed services automatically.
