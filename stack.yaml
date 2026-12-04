@@ -89,6 +89,9 @@ services:
           - node.labels.video_storage == true
   worker:
     image: ${VIDEO_WORKER_IMAGE:-video-worker:1.0}
+    depends_on:
+      - rabbitmq
+      - api
     environment:
       RabbitHost: rabbitmq
       RabbitUser: video
@@ -105,10 +108,13 @@ services:
         fluentd-async: "true"
         tag: video.worker
     deploy:
-      replicas: 2
+      replicas: 1
       placement:
         constraints:
           - node.labels.video_storage == true
+      restart_policy:
+        condition: any
+        delay: 10s
 
 networks:
   video-net:
